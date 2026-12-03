@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 
-export default function PillControls({ total = 7 }) {
-	const [targetIndex, setTargetIndex] = useState(0);
-	const [activeIndex, setActiveIndex] = useState(0);
+export default function PillControls({ total = 5, targetIndex = 0, onSelect }) {
+	const [activeIndex, setActiveIndex] = useState(targetIndex);
 	const [stepMs, setStepMs] = useState(500);
 
 	const handleSelect = (idx) => {
@@ -11,12 +10,15 @@ export default function PillControls({ total = 7 }) {
 		// Scale per-step speed by jump distance (500ms adjacent, down to 140ms floor)
 		const distance = Math.max(1, Math.abs(idx - activeIndex));
 		const nextStepMs = Math.max(140, 500 - (distance - 1) * 70);
+		const direction = idx > activeIndex ? 1 : -1;
 
 		setStepMs(nextStepMs);
-		setTargetIndex(idx);
+		onSelect?.(idx);
+		// Trigger the first step immediately on click so there is zero initial delay
+		setActiveIndex((prev) => prev + direction);
 	};
 
-	// Step activeIndex one dot at a time until it reaches targetIndex
+	// Step through any remaining intermediate dots until activeIndex reaches targetIndex
 	useEffect(() => {
 		if (activeIndex === targetIndex) return;
 
