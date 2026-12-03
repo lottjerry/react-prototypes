@@ -1,14 +1,17 @@
-import { motion } from "motion/react";
+import PillControls from './components/PillControls';
 
 export default function App() {
-  return (
-    <div className="min-h-screen bg-black text-white flex items-center justify-center">
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        className="px-6 py-3 bg-zinc-900 border border-zinc-800 rounded-xl"
-      >
-        Ready to prototype
-      </motion.div>
-    </div>
-  );
+	return (
+		<main className="min-h-[250vh] w-full flex flex-col items-center bg-white">
+			{/* Image keeps its natural aspect ratio and size */}
+			<img
+				src="/flowers.jpg"
+				alt="Background preview"
+				className="w-auto max-w-full h-auto"
+			/>
+
+			{/* Fixed Glassmorphism Pill */}
+			<PillControls total={7} />
+		</main>
+	);
 }
