@@ -19,7 +19,7 @@ export default function HighlightCard({
 				/>
 			)}
 
-			{/* Subtle top gradient so headline text stays crisp over bright images */}
+			{/* Subtle top gradient for headline contrast over bright photography */}
 			{!darkText && image && (
 				<div className="absolute inset-x-0 top-0 h-44 bg-linear-to-b from-black/50 to-transparent pointer-events-none" />
 			)}

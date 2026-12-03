@@ -57,18 +57,43 @@ const HIGHLIGHTS = [
 export default function App() {
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const trackRef = useRef(null);
+	const animFrameRef = useRef(null);
 
-	const handleSelectSlide = (idx) => {
+	const handleSelectSlide = (idx, totalDurationMs) => {
 		setCurrentIndex(idx);
 
 		const track = trackRef.current;
 		const card = track?.children[idx];
-		if (track && card) {
-			// Center the selected card in the viewport
-			const offset =
-				card.offsetLeft - (track.clientWidth - card.clientWidth) / 2;
-			track.scrollTo({ left: offset, behavior: 'smooth' });
+		if (!track || !card) return;
+
+		// Cancel any in-flight scroll animation if interrupted mid-flight
+		if (animFrameRef.current) {
+			cancelAnimationFrame(animFrameRef.current);
 		}
+
+		const startLeft = track.scrollLeft;
+		const targetLeft =
+			card.offsetLeft - (track.clientWidth - card.clientWidth) / 2;
+		const delta = targetLeft - startLeft;
+		const startTime = performance.now();
+
+		const stepScroll = (now) => {
+			const elapsed = now - startTime;
+			const t = Math.min(1, elapsed / totalDurationMs);
+
+			// Matched 1.6 power ease-out deceleration curve
+			const eased = 1 - Math.pow(1 - t, 1.6);
+
+			track.scrollLeft = startLeft + delta * eased;
+
+			if (t < 1) {
+				animFrameRef.current = requestAnimationFrame(stepScroll);
+			} else {
+				animFrameRef.current = null;
+			}
+		};
+
+		animFrameRef.current = requestAnimationFrame(stepScroll);
 	};
 
 	return (
@@ -83,7 +108,7 @@ export default function App() {
 			{/* Horizontal Card Track */}
 			<div
 				ref={trackRef}
-				className="flex gap-6 overflow-x-auto px-[7.5vw] pb-24 no-scrollbar"
+				className="flex gap-6 overflow-x-auto px-[7.5vw] pb-24"
 			>
 				{HIGHLIGHTS.map((item) => (
 					<HighlightCard
